@@ -1,8 +1,8 @@
-# ⚡ TEER-PINNs: EIS Equivalent-Circuit Fitting for BBB-on-a-Chip
+# ⚡ Hybrid Approach: EIS Equivalent-Circuit Fitting for BBB-on-a-Chip
 
 A robust Streamlit application that extracts **$R_{TEER}$** (trans-endothelial electrical resistance) and full equivalent circuit parameters from electrochemical impedance spectroscopy (EIS) data. 
 
-This tool utilizes a **two-stage physics-informed approach** combining neural-network interpolation with second-order quasi-Newton optimization (L-BFGS) to overcome the extreme scale stiffness inherent in biological impedance data.
+This tool utilizes a **two-stage physics-guided approach** combining neural-network interpolation with second-order quasi-Newton optimization (L-BFGS) to overcome the extreme scale stiffness inherent in biological impedance data.
 
 ---
 
@@ -19,7 +19,7 @@ The nine physical parameters of the BBB equivalent circuit are recovered by mini
 
 ## 🔬 Equivalent Circuit Model
 
-The application models the sensorized Blood-Brain Barrier (BBB) microfluidic device *(inspired by Ceccarelli et al., Lab on a Chip, 2024)* using the following topology:
+The application models the sensorized Blood-Brain Barrier (BBB) microfluidic device using the following topology:
 
 $$ Z_{total} = R_{medium} + Z_{CPE\_electrode} + (R_{matrix} \parallel CPE_{matrix}) + (R_{TEER} \parallel CPE_{cells}) $$
 
@@ -31,9 +31,9 @@ $$ Z_{total} = R_{medium} + Z_{CPE\_electrode} + (R_{matrix} \parallel CPE_{matr
 
 ---
 
-## 🧠 Why Not a Joint PINN Optimization?
+## 🧠 Benefits of Hybrid Approach
 
-While Physics-Informed Neural Networks (PINNs) are powerful, applying a standard joint PINN architecture (single Adam optimizer, relative-error loss) to EIS fitting often fails to converge due to:
+Without using the **Log-parameterisation** the following two problems could occur:
 
 1. **Scale Mismatch:** The NN output starts near 0 and cannot reach ~140 kΩ in reasonable time with relative-error gradients ($\sim 1/Z \sim 10^{-5}$).
 2. **Parameter Stiffness:** The physics parameters span **7 orders of magnitude** (e.g., $R \sim 10\ \Omega$, $Q \sim 10^{-6}$). Adam's uniform per-parameter step size cannot handle this stiffness.
@@ -44,7 +44,7 @@ While Physics-Informed Neural Networks (PINNs) are powerful, applying a standard
 
 ##  App for Running the Model
 
-[![meaningtowords](https://img.shields.io/badge/hpinns-v1.0-orange)](https://equivalent-circuit-parameters-model1.streamlit.app/) ( Classical PINN model, Poor fit of the Data)
+[![meaningtowords](https://img.shields.io/badge/hpinns-v1.0-orange)](https://equivalent-circuit-parameters-two-stage-hybrid-model1.streamlit.app/) ( Hybrid approach, Good  fit of the Data)
 
 ## 🚀 Installation & Quick Start
 
