@@ -1,1 +1,1 @@
-# Physics Informed Neural Networks for TEER Quanitification
+# Physics Informed Neural Networks for TEER Quantification
