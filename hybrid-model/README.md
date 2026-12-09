@@ -44,7 +44,7 @@ Without using the **Log-parameterisation** the following two problems could occu
 
 ##  App for Running the Model
 
-[![meaningtowords](https://img.shields.io/badge/hpinns-v1.0-orange)](https://equivalent-circuit-parameters-two-stage-hybrid-model1.streamlit.app/) ( Hybrid approach, Good  fit of the Data)
+[![meaningtowords](https://img.shields.io/badge/hybridteer-v1.0-orange)](https://equivalent-circuit-parameters-two-stage-hybrid-model1.streamlit.app/) ( Hybrid approach, Good  fit of the Data)
 
 ## 🚀 Installation & Quick Start
 
