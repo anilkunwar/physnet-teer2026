@@ -20,8 +20,7 @@ st.set_page_config(
 st.title("🧬 Synthetic EIS Data Generator for BBB-on-a-Chip")
 st.markdown("""
 This tool generates synthetic Electrochemical Impedance Spectroscopy (EIS) data based on the 
-**Equivalent Circuit (EC) model** for a sensorized Blood-Brain Barrier (BBB) microfluidic device 
-*(inspired by Ceccarelli et al., Lab on a Chip, 2024)*. 
+**Equivalent Circuit (EC) model** for a sensorized Blood-Brain Barrier (BBB) microfluidic device. 
 
 Understanding the physical and biological meaning of each circuit parameter is crucial for 
 interpreting real experimental data and training Physics-Informed Neural Networks (PINNs).
