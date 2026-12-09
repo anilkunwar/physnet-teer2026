@@ -37,6 +37,7 @@ Why not joint PINN optimisation?
 import io
 import json
 import pickle
+import math
 
 import numpy as np
 import pandas as pd
@@ -89,12 +90,7 @@ PARAM_NAMES = [
 
 
 def raw_to_phys(raw):
-    """Convert a 9-element raw tensor to a physical parameter dict.
-
-    R values are exp-parameterised so they span many decades.
-    Q values are exp-parameterised (typically 1e-8 to 1e-3).
-    alpha values are squeezed into (0.1, 1.0) via sigmoid * 0.9 + 0.1.
-    """
+    """Convert a 9-element raw tensor to a physical parameter dict."""
     return {
         "R_med":   torch.exp(raw[0]),
         "R_mat":   torch.exp(raw[1]),
@@ -110,7 +106,6 @@ def raw_to_phys(raw):
 
 def phys_to_raw(params):
     """Inverse of raw_to_phys (for display / re-initialisation)."""
-    import math
     return {
         "R_med":   math.log(params["R_med"]),
         "R_mat":   math.log(params["R_mat"]),
@@ -126,7 +121,6 @@ def phys_to_raw(params):
 
 def _inv_squeeze(a):
     """Inverse of sigmoid(x)*0.9 + 0.1."""
-    import math
     a = min(max(a, 0.101), 0.999)
     return math.log((a - 0.1) / (1.0 - a))
 
@@ -260,7 +254,8 @@ st.sidebar.markdown(
 st.sidebar.header("2. Neural Network")
 nn_epochs = st.sidebar.number_input(
     "NN epochs", value=4000, step=500, min_value=500, max_value=15000)
-nn_lr = st.sidebar.slider("NN learning rate", 1e-4, 1e-2, 5e-3, format="%.e")
+# FIX: Changed format="%.e" to format="%.2e" to fix sprintf error
+nn_lr = st.sidebar.slider("NN learning rate", 1e-4, 1e-2, 5e-3, format="%.2e")
 
 st.sidebar.header("3. EC Fitting (L-BFGS)")
 lbfgs_iter = st.sidebar.number_input(
@@ -270,7 +265,8 @@ st.sidebar.header("4. Initial Guess (literature)")
 r_med_init = st.sidebar.number_input("R_med init (Ω)", value=10.0, format="%.1f")
 r_mat_init = st.sidebar.number_input("R_mat init (Ω)", value=500.0, format="%.1f")
 r_teer_init = st.sidebar.number_input("R_TEER init (Ω)", value=2000.0, format="%.1f")
-q_init = st.sidebar.number_input("Q init (F·s^α⁻¹)", value=1e-5, format="%.e")
+# FIX: Changed format="%.e" to format="%.2e" to fix sprintf error
+q_init = st.sidebar.number_input("Q init (F·s^α⁻¹)", value=1e-5, format="%.2e")
 
 if st.sidebar.button("Reset Everything"):
     for key in ["nn_model", "ec_raw", "nn_loss", "ec_loss_hist", "fit_done"]:
