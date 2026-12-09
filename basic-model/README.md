@@ -52,3 +52,9 @@ Ensure you have Python 3.8+ installed. Install the required dependencies:
 
 ```bash
 pip install torch numpy pandas streamlit plotly
+
+
+#  App for Running the Model
+
+[![meaningtowords](https://img.shields.io/badge/tpinns-v1.0-orange)](https://equivalent-circuit-parameters-model1.streamlit.app/) ( Classical PINN model, Poor fit of the Data)
+
