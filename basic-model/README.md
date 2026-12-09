@@ -44,6 +44,9 @@ Where:
 * **Flexible Export Options:** Download extracted parameters and full model states as `.json`, `.pkl`, or PyTorch `.pt` files for downstream analysis.
 
 ---
+##  App for Running the Model
+
+[![meaningtowords](https://img.shields.io/badge/tpinns-v1.0-orange)](https://equivalent-circuit-parameters-model1.streamlit.app/) ( Classical PINN model, Poor fit of the Data)
 
 ## 🛠️ Installation & Quick Start
 
@@ -54,7 +57,4 @@ Ensure you have Python 3.8+ installed. Install the required dependencies:
 pip install torch numpy pandas streamlit plotly
 
 
-#  App for Running the Model
-
-[![meaningtowords](https://img.shields.io/badge/tpinns-v1.0-orange)](https://equivalent-circuit-parameters-model1.streamlit.app/) ( Classical PINN model, Poor fit of the Data)
 
