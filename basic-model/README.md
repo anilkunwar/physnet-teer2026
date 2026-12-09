@@ -26,11 +26,26 @@ TEER-PINNs solve the **inverse problem** of bio-impedance spectroscopy. Instead 
 
 The network is trained by minimizing a composite loss function that balances data fidelity, physical circuit laws, and boundary constraints:
 
-$$ \mathcal{L}_{total} = \lambda_{data}\mathcal{L}_{data} + \lambda_{phys}\mathcal{L}_{phys} + \lambda_{bound}\mathcal{L}_{bound} $$
+$$
+\mathcal{L}_{total} = \lambda_{data} \underbrace{\frac{1}{N} \sum_{i=1}^{N} \left[ \left( Z_{NN}^{real}(\omega_i) - Z_{meas}^{real}(\omega_i) \right)^2 + \left( Z_{NN}^{imag}(\omega_i) - Z_{meas}^{imag}(\omega_i) \right)^2 \right]}_{\text{Data Fidelity}} 
+$$
+$$
++ \; \lambda_{phys} \underbrace{\frac{1}{N} \sum_{i=1}^{N} \left[ \left( Z_{NN}^{real}(\omega_i) - Z_{EC}^{real}(\omega_i, \theta) \right)^2 + \left( Z_{NN}^{imag}(\omega_i) - Z_{EC}^{imag}(\omega_i, \theta) \right)^2 \right]}_{\text{Physics (EC Manifold)}} 
+$$
+$$
++ \; \lambda_{bound} \underbrace{\sum_{i=1}^{N} \text{ReLU}\left( -\text{Re}\left[ Z_{EC}(\omega_i, \theta) \right] \right) + \sum_{k} \text{ReLU}\left( \theta_{min, k} - \theta_k \right) + \text{ReLU}\left( \theta_k - \theta_{max, k} \right)}_{\text{Passivity \& Physical Bounds}}
+$$
 
-1. **Data Fidelity ($\mathcal{L}_{data}$):** Mean Squared Error between the Neural Network's continuous prediction and the discrete measured EIS data.
-2. **Physics Manifold ($\mathcal{L}_{phys}$):** Mean Squared Error between the Neural Network's prediction and the analytical Equivalent Circuit model (e.g., the BBB-on-a-chip circuit).
-3. **Boundary/Passivity ($\mathcal{L}_{bound}$):** Penalties applied to the learnable parameters to ensure they remain within physiologically plausible bounds (e.g., preventing negative resistances or non-physical CPE exponents).
+**Where the Equivalent Circuit Manifold $Z_{EC}(\omega, \theta)$ is explicitly defined as:**
+
+$$
+Z_{EC}(\omega, \theta) = R_{med} + \frac{1}{Q_e (j\omega)^{\alpha_e}} + \frac{R_{mat}}{1 + R_{mat} Q_m (j\omega)^{\alpha_m}} + \frac{R_{TEER}}{1 + R_{TEER} Q_c (j\omega)^{\alpha_c}}
+$$
+
+* **$Z_{NN}(\omega_i)$**: The continuous complex impedance predicted by the neural network at angular frequency $\omega_i$.
+* **$Z_{meas}(\omega_i)$**: The discrete, noisy experimental EIS measurements.
+* **$Z_{EC}(\omega_i, \theta)$**: The analytical impedance of the equivalent circuit, parameterized by $\theta = \{R_{med}, R_{mat}, R_{TEER}, Q_e, \alpha_e, Q_m, \alpha_m, Q_c, \alpha_c\}$.
+* **$\text{ReLU}(x) = \max(0, x)$**: Used to enforce hard physical boundaries (e.g., ensuring the real part of impedance is never negative, and keeping parameters within physiological limits).
 
 ---
 
