@@ -15,7 +15,9 @@ import io
 # ==========================================
 def cpe_impedance(Q, alpha, omega):
     """Calculates impedance of a Constant Phase Element: 1 / (Q * (jw)^alpha)"""
-    jw_alpha = torch.pow(torch.complex(torch.zeros_like(omega), omega), alpha)
+    # Add a small epsilon to omega to prevent log/zero issues at exactly 0 Hz
+    omega_safe = torch.clamp(omega, min=1e-10)
+    jw_alpha = torch.pow(torch.complex(torch.zeros_like(omega_safe), omega_safe), alpha)
     return 1.0 / (Q * jw_alpha)
 
 def parallel_impedance(R, Q, alpha, omega):
@@ -54,17 +56,16 @@ class TEER_PINN(nn.Module):
         )
         
         # Learnable Physical Parameters (The "Inverse" part)
-        # Initialized to plausible physiological values
         self.params = nn.ParameterDict({
-            'R_med': nn.Parameter(torch.tensor(50.0)),
-            'R_mat': nn.Parameter(torch.tensor(100.0)),
-            'R_TEER': nn.Parameter(torch.tensor(20.0)), # The target!
-            'Q_e': nn.Parameter(torch.tensor(1e-5)),
-            'alpha_e': nn.Parameter(torch.tensor(0.8)),
-            'Q_m': nn.Parameter(torch.tensor(1e-6)),
-            'alpha_m': nn.Parameter(torch.tensor(0.9)),
-            'Q_c': nn.Parameter(torch.tensor(1e-5)),
-            'alpha_c': nn.Parameter(torch.tensor(0.85))
+            'R_med': nn.Parameter(torch.tensor(1.0)),
+            'R_mat': nn.Parameter(torch.tensor(1.0)),
+            'R_TEER': nn.Parameter(torch.tensor(1.0)), 
+            'Q_e': nn.Parameter(torch.tensor(0.0)),
+            'alpha_e': nn.Parameter(torch.tensor(0.0)),
+            'Q_m': nn.Parameter(torch.tensor(0.0)),
+            'alpha_m': nn.Parameter(torch.tensor(0.0)),
+            'Q_c': nn.Parameter(torch.tensor(0.0)),
+            'alpha_c': nn.Parameter(torch.tensor(0.0))
         })
 
     def forward(self, log_omega):
@@ -78,7 +79,7 @@ class TEER_PINN(nn.Module):
             'R_mat': torch.nn.functional.softplus(p['R_mat']) + 1.0,
             'R_TEER': torch.nn.functional.softplus(p['R_TEER']) + 0.1,
             'Q_e': torch.nn.functional.softplus(p['Q_e']) + 1e-10,
-            'alpha_e': torch.sigmoid(p['alpha_e']), # Constrain to (0,1)
+            'alpha_e': torch.sigmoid(p['alpha_e']), 
             'Q_m': torch.nn.functional.softplus(p['Q_m']) + 1e-10,
             'alpha_m': torch.sigmoid(p['alpha_m']),
             'Q_c': torch.nn.functional.softplus(p['Q_c']) + 1e-10,
@@ -105,10 +106,11 @@ def compute_loss(model, log_omega, Z_data_real, Z_data_imag):
     # 4. Physics Loss (Force NN to lie on the EC manifold)
     loss_phys = torch.mean(torch.abs(Z_nn_complex - Z_ec)**2)
     
-    # 5. Passivity/Bounds Loss (Penalize extreme Q values)
-    loss_bound = torch.sum(torch.stack([torch.abs(torch.log10(p['Q_e'])), 
-                                        torch.abs(torch.log10(p['Q_m'])),
-                                        torch.abs(torch.log10(p['Q_c']))])) * 1e-4
+    # 5. Passivity/Bounds Loss (FIXED: Replaced log10 with robust L1 penalty on raw params)
+    # Penalizing raw params towards 0 keeps Q around softplus(0) ~ 0.69, preventing explosion
+    loss_bound = (torch.abs(model.params['Q_e']) + 
+                  torch.abs(model.params['Q_m']) + 
+                  torch.abs(model.params['Q_c'])) * 1e-4
     
     return loss_data, loss_phys, loss_bound, phys_params
 
@@ -133,7 +135,6 @@ epochs = st.sidebar.number_input("Epochs per Step", value=100, step=100)
 if uploaded_file is not None:
     # Load Data
     df = pd.read_csv(uploaded_file)
-    # Assuming columns: 'freq', 'Z_real', 'Z_imag'
     freq = df['freq'].values
     Z_real = df['Z_real'].values
     Z_imag = df['Z_imag'].values
@@ -208,9 +209,8 @@ if uploaded_file is not None:
 
     with col2:
         st.subheader("Extracted Parameters")
-        # Display R_TEER prominently
         r_teer_val = params['R_TEER'].item()
-        st.metric(label="Extracted $R_{TEER}$ (Ω·cm²)", value=f"{r_teer_val:.2f}")
+        st.metric(label="Extracted $R_{TEER}$ (Raw Ω)", value=f"{r_teer_val:.2f}")
         
         st.markdown("#### Full Parameter Set")
         param_df = pd.DataFrame({
