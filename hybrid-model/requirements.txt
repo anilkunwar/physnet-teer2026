@@ -1,0 +1,8 @@
+streamlit 
+plotly
+scipy
+torch
+matplotlib
+seaborn
+numpy
+pandas
