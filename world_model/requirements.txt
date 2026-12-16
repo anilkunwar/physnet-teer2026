@@ -1,0 +1,6 @@
+torch>=2.0
+streamlit>=1.30
+plotly
+pandas
+numpy
+scipy
